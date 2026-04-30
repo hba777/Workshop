@@ -1,0 +1,26 @@
+version: "3.9"  # Docker Compose file format version
+
+services:
+  backend:
+    build: ./backend              # Build Docker image from ./backend/Dockerfile
+    container_name: node-backend  # Custom name for the container
+    ports:
+      - "5000:5000"               # Map host port 5000 → container port 5000
+    volumes:
+      - ./backend:/app            # Mount local backend code into container (enables hot reload)
+      - /app/node_modules         # Anonymous volume to prevent node_modules overwrite
+    environment:
+      - NODE_ENV=development      # Set environment variable inside container
+    restart: unless-stopped       # Restart container unless manually stopped
+
+  frontend:
+    build: ./frontend             # Build Docker image from ./frontend/Dockerfile
+    container_name: vite-frontend # Custom container name
+    ports:
+      - "5173:5173"               # Map Vite dev server port
+    volumes:
+      - ./frontend:/app           # Mount frontend code for live reload
+      - /app/node_modules         # Prevent node_modules conflict
+    depends_on:
+      - backend                   # Ensure backend starts before frontend
+    restart: unless-stopped       # Auto-restart policy
